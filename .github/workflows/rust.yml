@@ -13,63 +13,63 @@ jobs:
       matrix:
         platform:
           # - os_name: FreeBSD-x86_64
-          #   os: ubuntu-20.04
+          #   os: ubuntu-24.04
           #   target: x86_64-unknown-freebsd
           #   bin: hg-git-fast-import
           #   name: hg-git-fast-import-FreeBSD-x86_64.tar.gz
           #   skip_tests: true
           - os_name: Linux-x86_64
-            os: ubuntu-20.04
+            os: ubuntu-24.04
             target: x86_64-unknown-linux-musl
             bin: hg-git-fast-import
             name: hg-git-fast-import-Linux-x86_64-musl.tar.gz
           - os_name: Linux-aarch64
-            os: ubuntu-20.04
+            os: ubuntu-24.04
             target: aarch64-unknown-linux-musl
             bin: hg-git-fast-import
             name: hg-git-fast-import-Linux-aarch64-musl.tar.gz
           - os_name: Linux-arm
-            os: ubuntu-20.04
+            os: ubuntu-24.04
             target: arm-unknown-linux-musleabi
             bin: hg-git-fast-import
             name: hg-git-fast-import-Linux-arm-musl.tar.gz
           - os_name: Linux-i686
-            os: ubuntu-20.04
+            os: ubuntu-24.04
             target: i686-unknown-linux-musl
             bin: hg-git-fast-import
             name: hg-git-fast-import-Linux-i686-musl.tar.gz
             skip_tests: true
           # - os_name: Linux-powerpc
-          #   os: ubuntu-20.04
+          #   os: ubuntu-24.04
           #   target: powerpc-unknown-linux-gnu
           #   bin: hg-git-fast-import
           #   name: hg-git-fast-import-Linux-powerpc-gnu.tar.gz
           #   skip_tests: true
           # - os_name: Linux-powerpc64
-          #   os: ubuntu-20.04
+          #   os: ubuntu-24.04
           #   target: powerpc64-unknown-linux-gnu
           #   bin: hg-git-fast-import
           #   name: hg-git-fast-import-Linux-powerpc64-gnu.tar.gz
           #   skip_tests: true
           # - os_name: Linux-powerpc64le
-          #   os: ubuntu-20.04
+          #   os: ubuntu-24.04
           #   target: powerpc64le-unknown-linux-gnu
           #   bin: hg-git-fast-import
           #   name: hg-git-fast-import-Linux-powerpc64le.tar.gz
           #   skip_tests: true
           - os_name: Linux-riscv64
-            os: ubuntu-20.04
+            os: ubuntu-24.04
             target: riscv64gc-unknown-linux-gnu
             bin: hg-git-fast-import
             name: hg-git-fast-import-Linux-riscv64gc-gnu.tar.gz
           # - os_name: Linux-s390x
-          #   os: ubuntu-20.04
+          #   os: ubuntu-24.04
           #   target: s390x-unknown-linux-gnu
           #   bin: hg-git-fast-import
           #   name: hg-git-fast-import-Linux-s390x-gnu.tar.gz
           #   skip_tests: true
           # - os_name: NetBSD-x86_64
-          #   os: ubuntu-20.04
+          #   os: ubuntu-24.04
           #   target: x86_64-unknown-netbsd
           #   bin: hg-git-fast-import
           #   name: hg-git-fast-import-NetBSD-x86_64.tar.gz
@@ -107,7 +107,7 @@ jobs:
           # - beta
           # - nightly
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Cache cargo & target directories
         uses: Swatinem/rust-cache@v2
         with:
@@ -120,7 +120,7 @@ jobs:
         run: sudo apt-get update --yes && sudo apt-get install --yes musl-tools
         if: contains(matrix.platform.name, 'musl')
       - name: Build binary
-        uses: houseabsolute/actions-rust-cross@v0
+        uses: houseabsolute/actions-rust-cross@v1
         with:
           command: "build"
           target: ${{ matrix.platform.target }}
@@ -128,7 +128,7 @@ jobs:
           args: "--locked --release"
           strip: true
       - name: Run tests
-        uses: houseabsolute/actions-rust-cross@v0
+        uses: houseabsolute/actions-rust-cross@v1
         with:
           command: "test"
           target: ${{ matrix.platform.target }}
@@ -150,7 +150,7 @@ jobs:
           ( startsWith( github.ref, 'refs/tags/v' ) ||
             github.ref == 'refs/tags/test-release' )
       - name: Publish release artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
           name: hg-git-fast-import-${{ matrix.platform.os_name }}
           path: "hg-git-fast-import-*"
@@ -163,7 +163,7 @@ jobs:
           ( startsWith( github.ref, 'refs/tags/v' ) ||
             github.ref == 'refs/tags/test-release' )
       - name: Publish GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           draft: true
           files: "hg-git-fast-import*"
