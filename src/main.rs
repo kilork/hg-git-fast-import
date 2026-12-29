@@ -11,13 +11,14 @@ use tracing::info;
 use tracing_appender::non_blocking::{NonBlocking, WorkerGuard};
 
 use hg_git_fast_import::{
-    config::RepositoryConfig,
+    config::{MultiConfig, RepositoryConfig},
     env::Environment,
     git::{GitTargetRepository, StdoutTargetRepository},
     multi::multi2git,
     read_file,
     single::hg2git,
     tools::build_marks,
+    verify_authors,
 };
 
 mod cli;
@@ -60,6 +61,7 @@ fn main() -> Result<()> {
                         read_file(&x).with_context(|| format!("Cannot read config {:?}", x))?;
                     let mut config: RepositoryConfig = toml::from_str(&config_str)
                         .with_context(|| format!("Cannot parse config {:?}", x))?;
+                    verify_config_authors(&config, &x)?;
                     info!("Config loaded");
                     if limit_high.is_some() {
                         config.limit_high = limit_high;
@@ -115,8 +117,11 @@ fn main() -> Result<()> {
             info!("Loading config");
             let config_str =
                 read_file(&config).with_context(|| format!("Cannot read config {:?}", config))?;
-            let multi_config = toml::from_str(&config_str)
+            let multi_config: MultiConfig = toml::from_str(&config_str)
                 .with_context(|| format!("Cannot parse config from toml {:?}", config))?;
+            for repository in &multi_config.repositories {
+                verify_config_authors(&repository.config, &config)?;
+            }
             info!("Config loaded");
             multi2git(
                 common.verify,
@@ -186,6 +191,15 @@ fn load_authors(p: impl AsRef<Path>) -> Result<HashMap<String, String>, anyhow::
         read_file(&p).with_context(|| format!("Cannot load authors {:?}", p.as_ref()))?;
     let authors = toml::from_str(&authors_str)
         .with_context(|| format!("Cannot parse authors from toml {:?}", p.as_ref()))?;
+    verify_authors(&authors).with_context(|| format!("Cannot use authors {:?}", p.as_ref()))?;
     info!("Authors list loaded");
     Ok(authors)
+}
+
+fn verify_config_authors(config: &RepositoryConfig, p: &Path) -> Result<()> {
+    if let Some(ref authors) = config.authors {
+        verify_authors(authors)
+            .with_context(|| format!("Cannot use authors from config {:?}", p))?;
+    }
+    Ok(())
 }

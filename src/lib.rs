@@ -41,6 +41,25 @@ pub fn read_file(filename: impl AsRef<Path>) -> io::Result<String> {
     Ok(buf)
 }
 
+/// Check that `git fast-import` accepts all Git authors from mapping.
+pub fn verify_authors(authors: &HashMap<String, String>) -> Result<(), ErrorKind> {
+    lazy_static! {
+        static ref RE: Regex = Regex::new("^([^<>\n]* )?<[^<>\n]*> *$").unwrap();
+    }
+
+    let mut wrong: Vec<_> = authors
+        .iter()
+        .filter(|(_, author)| !RE.is_match(author))
+        .map(|(user, author)| format!("    '{}' = '{}'", user, author))
+        .collect();
+    if wrong.is_empty() {
+        return Ok(());
+    }
+
+    wrong.sort();
+    Err(ErrorKind::WrongAuthors(wrong.join("\n")))
+}
+
 fn to_str(bytes: &[u8]) -> Cow<'_, str> {
     String::from_utf8_lossy(bytes)
 }
@@ -462,5 +481,19 @@ mod tests {
             "branch-lock"
         );
         assert_eq!(&sanitize_branchname("//qqq//", None, true), "//qqq/-");
+    }
+
+    #[test]
+    fn verify_authors_mapping() {
+        let verify = |author: &str| {
+            verify_authors(&HashMap::from([("user".to_string(), author.to_string())])).is_ok()
+        };
+        assert!(verify("My <my@normal.xyz>"));
+        assert!(verify("<my@normal.xyz>"));
+        assert!(!verify("My"));
+        assert!(!verify("my@normal.xyz"));
+        assert!(!verify("My<my@normal.xyz>"));
+        assert!(!verify("My <my@normal.xyz"));
+        assert!(!verify("My <my@normal.xyz> (me)"));
     }
 }
