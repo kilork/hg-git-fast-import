@@ -28,6 +28,15 @@ will replace Mercurial '{0}' with 'My <my@normal.xyz>' in Git.
 "
     )]
     WrongUser(String),
+    #[error(
+        "wrong Git authors in mapping:
+
+{0}
+
+Must be in form 'Username <username@email.xyz>'.
+"
+    )]
+    WrongAuthors(String),
     #[error(transparent)]
     TemplateError(#[from] indicatif::style::TemplateError),
     #[error(transparent)]
