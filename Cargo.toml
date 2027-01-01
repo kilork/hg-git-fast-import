@@ -4,14 +4,13 @@ categories = ["command-line-utilities"]
 description = """
 A utility to import single and multiple Mercurial repositories to Git.
 """
-edition = "2021"
-homepage = "https://github.com/kilork/hg-git-fast-import"
+edition = "2024"
 keywords = ["cli", "hg", "git", "mercurial", "convert"]
 license = "Unlicense OR MIT"
 name = "hg-git-fast-import"
 readme = "README.md"
 repository = "https://github.com/kilork/hg-git-fast-import"
-rust-version = "1.78"
+rust-version = "1.88"
 version = "1.5.0"
 
 [lib]
@@ -22,7 +21,7 @@ jemalloc = ["jemallocator"]
 
 [dependencies]
 anyhow = "1"
-thiserror = "1"
+thiserror = "2"
 
 tracing = "0.1"
 tracing-appender = "0.2"
@@ -31,14 +30,16 @@ tracing-subscriber = "0.3"
 lazy_static = "1"
 regex = "1"
 
-toml = "0.8"
+toml = "1"
 
 hg-parser = "0.9"
 ordered-parallel-iterator = "0.2"
-structopt = "0.3"
 
-dialoguer = "0.11"
-indicatif = "0.17"
+clap = { version = "4", features = ["derive"] }
+clap_complete = "4"
+
+dialoguer = "0.12"
+indicatif = "0.18"
 
 jemallocator = {version = "0.5", optional = true}
 

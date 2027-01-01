@@ -218,16 +218,16 @@ impl<'a> MercurialRepo<'a> {
     }
 
     fn fixup_user(&self, user: &str) -> Result<String, ErrorKind> {
-        if let Some(ref authors) = self.config.authors {
-            if let Some(remap) = authors.get(user).cloned() {
-                return Ok(remap);
-            }
+        if let Some(authors) = &self.config.authors
+            && let Some(remap) = authors.get(user).cloned()
+        {
+            return Ok(remap);
         }
 
-        if let Some(ref authors) = self.env.authors {
-            if let Some(remap) = authors.get(user).cloned() {
-                return Ok(remap);
-            }
+        if let Some(authors) = &self.env.authors
+            && let Some(remap) = authors.get(user).cloned()
+        {
+            return Ok(remap);
         }
 
         lazy_static! {

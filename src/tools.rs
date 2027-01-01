@@ -206,7 +206,7 @@ fn select_from_matching(
 
     if indexes.len() == 1 {
         let removed = sha1s.remove(indexes[0]);
-        eprintln!("Selected {}", &removed);
+        eprintln!("Selected {}", removed);
         return Ok(Some(removed));
     }
 
@@ -216,7 +216,7 @@ fn select_from_matching(
             revision_mark, index, revision_header.user, revision_header.date
         ))
         .items(
-            &indexes
+            indexes
                 .iter()
                 .map(|index| {
                     let sha1 = &sha1s[*index];
@@ -230,7 +230,7 @@ fn select_from_matching(
 
     if let Some(index) = index_selected {
         let removed = sha1s.remove(index);
-        eprintln!("Selected {}", &removed);
+        eprintln!("Selected {}", removed);
         return Ok(Some(removed));
     }
 
