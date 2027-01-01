@@ -5,8 +5,8 @@ static ALLOC: jemallocator::Jemalloc = jemallocator::Jemalloc;
 use std::{collections::HashMap, io, path::Path, time::Instant};
 
 use anyhow::{Context, Result};
+use clap::{CommandFactory, Parser};
 use indicatif::HumanDuration;
-use structopt::StructOpt;
 use tracing::info;
 use tracing_appender::non_blocking::{NonBlocking, WorkerGuard};
 
@@ -31,10 +31,15 @@ use self::cli::{
 fn main() -> Result<()> {
     let start_time = Instant::now();
 
-    let cli = Cli::from_args();
+    let cli = Cli::parse();
     match cli {
         Completions { shell } => {
-            cli::Cli::clap().gen_completions_to(env!("CARGO_PKG_NAME"), shell, &mut io::stdout());
+            clap_complete::generate(
+                shell,
+                &mut cli::Cli::command(),
+                env!("CARGO_PKG_NAME"),
+                &mut io::stdout(),
+            );
         }
         Single {
             hg_repo,
